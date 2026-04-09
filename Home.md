@@ -30,5 +30,5 @@ go install github.com/danielriddell21/unum/cmd/unum@latest
 ## Links
 
 - [GitHub](https://github.com/danielriddell21/unum)
-- [Contributing](https://github.com/danielriddell21/unum/blob/main/CONTRIBUTING.md)
-- [License](https://github.com/danielriddell21/unum/blob/main/LICENSE)
+- [Contributing](https://github.com/danielriddell21/unum/blob/trunk/CONTRIBUTING.md)
+- [License](https://github.com/danielriddell21/unum/blob/trunk/LICENSE)
