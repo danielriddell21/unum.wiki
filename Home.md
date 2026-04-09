@@ -9,6 +9,7 @@ A unified developer tool suite, built in Go. One entry point for the tools you r
 | Command | Wiki page | Description |
 |---|---|---|
 | `unum json` | [unum json](unum-json) | JSON viewer, validator, and analyzer |
+| `unum diff` | [unum diff](unum-diff) | Diff visualizer for text, JSON, YAML, and Terraform plans |
 
 ## Install
 
