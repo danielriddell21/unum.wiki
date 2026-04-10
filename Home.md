@@ -18,11 +18,6 @@ A unified developer tool suite, built in Go. One entry point for the tools you r
 brew install danielriddell21/unum/unum
 ```
 
-### winget
-```
-winget install danielriddell21.unum
-```
-
 ### Go install
 ```bash
 go install github.com/danielriddell21/unum/cmd/unum@latest
