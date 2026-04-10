@@ -1,0 +1,164 @@
+# unum hash
+
+Deterministic deriver — maps any string to a stable set of useful values using SHA256. The same input always produces the same output, making it useful for generating consistent identifiers for named services, environments, or any repeatable string.
+
+```
+unum hash <text> [flags]
+unum hash --ui
+unum hash --web
+```
+
+---
+
+## Derived values
+
+| Field | Description |
+|---|---|
+| `port` | Port number in the range 1024–65535 |
+| `uuid` | Deterministic UUID v5 (DNS namespace) |
+| `color` | Hex color code — `#rrggbb` |
+| `short` | 8-character lowercase hex ID |
+| `emoji` | A single emoji |
+| `phrase` | Three-word passphrase from the EFF large wordlist, hyphen-separated |
+
+All values are derived from the SHA256 hash of the input string. Same input → same output, always, across platforms and versions.
+
+---
+
+## Output modes
+
+| Flag | Mode |
+|---|---|
+| *(none)* | Full derivation table in the terminal |
+| `--ui` | Interactive TUI with history sidebar |
+| `--web` | Browser-based UI with history sidebar — auto-opens on a free local port |
+
+---
+
+## Single-field flags
+
+For scripting and pipelines — prints only the requested value and exits:
+
+| Flag | Output |
+|---|---|
+| `--port` | Port number only |
+| `--uuid` | UUID only |
+| `--color` | Hex color only |
+| `--short` | Short ID only |
+| `--emoji` | Emoji only |
+| `--phrase` | Passphrase only |
+
+---
+
+## Flags
+
+| Flag | Default | Description |
+|---|---|---|
+| `--theme <name>` | from config | Color theme: `cyber`, `matrix`, `dracula`, `nord` |
+| `--no-color` | `false` | Plain text output, no ANSI codes |
+| `--quiet` | `false` | Suppress the boot line |
+| `--web-port <n>` | random | Port for `--web` |
+
+---
+
+## Examples
+
+```bash
+# Full derivation table
+unum hash "my-api-service"
+
+# Single-field output — pipe-friendly
+unum hash "my-api-service" --port
+unum hash "my-api-service" --uuid
+unum hash "my-api-service" --color
+unum hash "my-api-service" --phrase
+
+# Use derived port directly
+export PORT=$(unum hash "my-api-service" --port --no-color)
+
+# Interactive TUI with history
+unum hash --ui
+
+# Browser UI
+unum hash --web
+unum hash --web --web-port 4000
+```
+
+---
+
+## History
+
+Both the TUI and web UI maintain a shared history of recent inputs, stored at:
+
+**Linux / macOS** — `~/.config/unum/hash-history.json`
+
+**Windows** — `%APPDATA%\unum\hash-history.json`
+
+History is capped at 50 entries and deduplicated — re-deriving an existing input moves it to the top.
+
+---
+
+## TUI key bindings
+
+| Key | Action |
+|---|---|
+| `Enter` | Derive the current input |
+| `Tab` | Switch focus between input and history panels |
+| `↑` / `k` | Move up in history (history panel focused) |
+| `↓` / `j` | Move down in history (history panel focused) |
+| `Enter` | Re-derive selected history entry (history panel focused) |
+| `Esc` | Quit |
+| `q` | Quit (history panel focused only — types normally in input) |
+
+---
+
+## Themes
+
+| Theme | Description |
+|---|---|
+| `cyber` | Default — dark background, cyan accents |
+| `matrix` | Black terminal, neon green |
+| `dracula` | Dracula palette — purple accents |
+| `nord` | Nord palette — muted blues |
+
+Set a persistent default via the shared config file:
+
+**Linux / macOS** — `~/.config/unum/config.json`
+
+**Windows** — `%APPDATA%\unum\config.json`
+
+```json
+{ "theme": "dracula" }
+```
+
+---
+
+## Web UI
+
+`--web` opens a self-contained browser page served from a local HTTP server. No external network access — all assets are embedded in the binary.
+
+**Features:**
+
+- Text input with derive button (or press `Enter`)
+- Full results table with color swatch for the hex color field
+- History sidebar — click any entry to re-derive it
+- History persists across sessions and is shared with the TUI
+
+**Endpoints:**
+
+| Path | Description |
+|---|---|
+| `GET /` | Web UI HTML |
+| `GET /app.js` | Frontend JavaScript |
+| `GET /style.css` | Styles |
+| `GET /api/derive?input=<text>` | Derive values and append to history |
+| `GET /api/history` | Return history as JSON array |
+
+---
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Missing text argument (static mode) or flag error |
