@@ -58,6 +58,20 @@ Omitting `[file]` with `--ui` or `--web` opens an interactive file picker.
 |---|---|
 | `--port <n>` | Port for `--web` (default: random free port) |
 
+### Container deployment
+
+Set the `PORT` environment variable to bind on all interfaces at a fixed port without opening a browser:
+
+```bash
+PORT=8080 unum json --web
+```
+
+| Behaviour | Local mode | Container mode (`PORT` set) |
+|---|---|---|
+| Listen address | `localhost` | `0.0.0.0` |
+| Port | random free port | `$PORT` |
+| Browser auto-open | yes | no |
+
 ---
 
 ## Examples

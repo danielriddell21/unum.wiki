@@ -233,14 +233,65 @@ The web viewer renders changed resources as an expandable tree — click a resou
 - Theme picker with `localStorage` persistence
 - For semantic formats: expandable/collapsible diff tree with `+/-/~` indicators
 
+### Local mode (default)
+
+Pass two file arguments and `--web` to pre-load the diff:
+
+```bash
+unum diff old.json new.json --web
+```
+
+The diff is computed at startup and served immediately.
+
+### Server mode (no files)
+
+Omit file arguments to start the viewer in server mode — a paste form is shown instead of a pre-loaded diff:
+
+```bash
+unum diff --web
+```
+
+Paste the two content blocks into the form, choose a format (or leave on auto-detect), and click **diff →** (or `Ctrl+Enter`). The diff is computed server-side and rendered in the same UI.
+
+Useful for containerised deployments where files are not available at startup.
+
+### Container deployment
+
+Set the `PORT` environment variable to bind on all interfaces at a fixed port without opening a browser:
+
+```bash
+PORT=8080 unum diff --web
+```
+
+| Behaviour | Local mode | Container mode (`PORT` set) |
+|---|---|---|
+| Listen address | `localhost` | `0.0.0.0` |
+| Port | random free port | `$PORT` |
+| Browser auto-open | yes | no |
+
 **Endpoints:**
 
-| Path | Description |
-|---|---|
-| `GET /` | Web UI HTML |
-| `GET /app.js` | Frontend JavaScript |
-| `GET /style.css` | Styles |
-| `GET /api/diff` | Full diff payload as JSON |
+| Path | Method | Description |
+|---|---|---|
+| `/` | `GET` | Web UI HTML |
+| `/app.js` | `GET` | Frontend JavaScript |
+| `/style.css` | `GET` | Styles |
+| `/api/diff` | `GET` | Pre-loaded diff payload (local mode) or `204` (server mode) |
+| `/api/diff` | `POST` | Compute diff from submitted content (server mode) |
+
+POST body (JSON):
+
+```json
+{
+  "nameA":    "before.json",
+  "contentA": "...",
+  "nameB":    "after.json",
+  "contentB": "...",
+  "format":   ""
+}
+```
+
+`format` is optional — leave empty for auto-detect from the filenames.
 
 ---
 

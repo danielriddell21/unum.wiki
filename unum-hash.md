@@ -144,6 +144,20 @@ Set a persistent default via the shared config file:
 - History sidebar — click any entry to re-derive it
 - History persists across sessions and is shared with the TUI
 
+**Container deployment:**
+
+Set the `PORT` environment variable to bind on all interfaces at a fixed port without opening a browser:
+
+```bash
+PORT=8080 unum hash --web
+```
+
+| Behaviour | Local mode | Container mode (`PORT` set) |
+|---|---|---|
+| Listen address | `localhost` | `0.0.0.0` |
+| Port | random free port | `$PORT` |
+| Browser auto-open | yes | no |
+
 **Endpoints:**
 
 | Path | Description |
