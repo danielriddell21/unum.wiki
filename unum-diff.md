@@ -39,7 +39,6 @@ Semantic modes compare structure rather than raw text — a reordered key or ref
 
 | Flag | Default | Description |
 |---|---|---|
-| `--theme <name>` | from config | Color theme: `cyber`, `matrix`, `dracula`, `nord` |
 | `--stat` | `false` | Print summary only (`+N -N`) with no diff body |
 | `--context <n>` | `3` | Lines of context around each change (text mode only) |
 | `--no-color` | `false` | Plain text output, no ANSI codes |
@@ -91,28 +90,40 @@ unum diff a.json b.json --stat --no-color
 
 ## Themes
 
-Four themes are available across all output modes. The active theme is applied to the TUI borders, diff line colours, and status bar. The web UI applies themes client-side and persists the choice in `localStorage`.
-
-| Theme | Description |
-|---|---|
-| `cyber` | Default — dark background, cyan accents, neural-interface aesthetic |
-| `matrix` | Black terminal, neon green, matrix rain vibes |
-| `dracula` | Dracula palette — purple accents, soft greens and pinks |
-| `nord` | Nord palette — muted blues, soft earth tones |
-
-### Config file
-
-Set a persistent default theme via the shared config file:
+Theme settings are configured via the config file — there is no runtime flag.
 
 **Linux / macOS** — `~/.config/unum/config.json`
 
 **Windows** — `%APPDATA%\unum\config.json`
 
 ```json
-{ "theme": "dracula" }
+{
+  "dark_theme":  "cyber",
+  "light_theme": "clean"
+}
 ```
 
-The `--theme` flag always takes precedence.
+### `dark_theme` — TUI and web dark mode
+
+| Value | Description |
+|---|---|
+| `cyber` (default) | Dark background, cyan accents, neural-interface aesthetic |
+| `matrix` | Black terminal, neon green, matrix rain vibes |
+| `dracula` | Dracula palette — purple accents, soft greens and pinks |
+| `nord` | Nord palette — muted blues, soft earth tones |
+
+### `light_theme` — web light mode
+
+| Value | Description |
+|---|---|
+| `clean` (default) | Off-white background, deep navy text, teal accent |
+| `solarized` | Solarized Light palette |
+
+### Web dark/light toggle
+
+When using `--web`, a **☀ / ☾ toggle button** appears in the header. Clicking it switches between your configured dark and light themes and saves the choice to `localStorage` (default: dark).
+
+The TUI (`--ui`) always uses `dark_theme` — it has no light mode.
 
 ---
 

@@ -28,7 +28,6 @@ Omitting `[file]` with `--ui` or `--web` opens an interactive file picker.
 |---|---|
 | `--validate-only` | Exit 0 if valid JSON, 1 if not. No output. |
 | `--compact` | Minified single-line output |
-| `--theme <name>` | Color theme: `cyber`, `matrix`, `dracula`, `nord` (default: `cyber`) |
 | `--quiet` | Suppress the boot line |
 | `--no-color` | Plain text output, no ANSI codes |
 
@@ -102,42 +101,46 @@ unum json large-file.json --ui
 # Web explorer on a specific port
 unum json large-file.json --web --port 4242
 
-# Use the Dracula theme
-unum json data.json --ui --theme dracula
 ```
 
 ---
 
 ## Themes
 
-Four themes are available across all output modes. The TUI applies the theme to all panels and borders. The web UI applies the theme client-side and persists the choice in `localStorage`.
+Theme settings are configured via the config file — there is no runtime flag.
 
-| Theme | Description |
-|---|---|
-| `cyber` | Default — dark background, cyan accents, neural-interface aesthetic |
-| `matrix` | Black terminal, neon green, matrix rain vibes |
-| `dracula` | Dracula palette — purple accents, soft greens and pinks |
-| `nord` | Nord palette — muted blues, soft earth tones |
-
-### Config file
-
-Set a persistent default theme (and future options) via a config file:
-
-**Linux / macOS** — `$XDG_CONFIG_HOME/unum/config.json` (usually `~/.config/unum/config.json`)
+**Linux / macOS** — `~/.config/unum/config.json`
 
 **Windows** — `%APPDATA%\unum\config.json`
 
 ```json
 {
-  "theme": "dracula"
+  "dark_theme":  "cyber",
+  "light_theme": "clean"
 }
 ```
 
-The `--theme` flag always takes precedence over the config file.
+### `dark_theme` — TUI and web dark mode
 
-### Web theme switcher
+| Value | Description |
+|---|---|
+| `cyber` (default) | Dark background, cyan accents, neural-interface aesthetic |
+| `matrix` | Black terminal, neon green, matrix rain vibes |
+| `dracula` | Dracula palette — purple accents, soft greens and pinks |
+| `nord` | Nord palette — muted blues, soft earth tones |
 
-When using `--web`, a theme picker appears in the top-right corner of the header. Clicking a theme name applies it immediately and saves the choice to `localStorage` — it persists across refreshes and future sessions.
+### `light_theme` — web light mode
+
+| Value | Description |
+|---|---|
+| `clean` (default) | Off-white background, deep navy text, teal accent |
+| `solarized` | Solarized Light palette |
+
+### Web dark/light toggle
+
+When using `--web`, a **☀ / ☾ toggle button** appears in the header. Clicking it switches between your configured dark and light themes. The choice is saved to `localStorage` and persists across sessions (default: dark).
+
+The TUI (`--ui`) always uses `dark_theme` — it has no light mode.
 
 ---
 

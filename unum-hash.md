@@ -54,7 +54,6 @@ For scripting and pipelines — prints only the requested value and exits:
 
 | Flag | Default | Description |
 |---|---|---|
-| `--theme <name>` | from config | Color theme: `cyber`, `matrix`, `dracula`, `nord` |
 | `--no-color` | `false` | Plain text output, no ANSI codes |
 | `--quiet` | `false` | Suppress the boot line |
 | `--web-port <n>` | random | Port for `--web` |
@@ -114,22 +113,40 @@ History is capped at 50 entries and deduplicated — re-deriving an existing inp
 
 ## Themes
 
-| Theme | Description |
-|---|---|
-| `cyber` | Default — dark background, cyan accents |
-| `matrix` | Black terminal, neon green |
-| `dracula` | Dracula palette — purple accents |
-| `nord` | Nord palette — muted blues |
-
-Set a persistent default via the shared config file:
+Theme settings are configured via the config file — there is no runtime flag.
 
 **Linux / macOS** — `~/.config/unum/config.json`
 
 **Windows** — `%APPDATA%\unum\config.json`
 
 ```json
-{ "theme": "dracula" }
+{
+  "dark_theme":  "cyber",
+  "light_theme": "clean"
+}
 ```
+
+### `dark_theme` — TUI and web dark mode
+
+| Value | Description |
+|---|---|
+| `cyber` (default) | Dark background, cyan accents |
+| `matrix` | Black terminal, neon green |
+| `dracula` | Dracula palette — purple accents |
+| `nord` | Nord palette — muted blues |
+
+### `light_theme` — web light mode
+
+| Value | Description |
+|---|---|
+| `clean` (default) | Off-white background, deep navy text, teal accent |
+| `solarized` | Solarized Light palette |
+
+### Web dark/light toggle
+
+When using `--web`, a **☀ / ☾ toggle button** appears in the header. Clicking it switches between your configured dark and light themes and saves the choice to `localStorage` (default: dark).
+
+The TUI (`--ui`) always uses `dark_theme` — it has no light mode.
 
 ---
 
