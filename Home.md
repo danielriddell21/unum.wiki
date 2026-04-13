@@ -29,3 +29,4 @@ go install github.com/danielriddell21/unum/cmd/unum@latest
 - [GitHub](https://github.com/danielriddell21/unum)
 - [Contributing](https://github.com/danielriddell21/unum/blob/trunk/CONTRIBUTING.md)
 - [License](https://github.com/danielriddell21/unum/blob/trunk/LICENSE)
+- [Telemetry](Telemetry)
