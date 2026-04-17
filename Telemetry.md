@@ -16,22 +16,64 @@ Each tool invocation sends a single trace span via OpenTelemetry (OTLP HTTP) con
 | `os` | `darwin` | Operating system |
 | `arch` | `arm64` | CPU architecture |
 | `service.version` | `v1.2.0` | unum version |
+| `client.id` | `a3f9...` | Random UUID generated once per install — never linked to identity |
+
+### Tool-specific span attributes
+
+**json:**
+
+| Attribute | Example | Notes |
+|-----------|---------|-------|
+| `json.size_bytes` | `14823` | Input file size |
+| `json.node_count` | `342` | Number of parsed nodes |
+| `json.root_kind` | `object` | Root value type |
+
+**diff:**
+
+| Attribute | Example | Notes |
+|-----------|---------|-------|
+| `diff.size_bytes_a` | `8192` | Size of first input |
+| `diff.size_bytes_b` | `9100` | Size of second input |
+| `diff.format` | `json` | Detected format (json/yaml/terraform/text) |
+| `diff.added` | `12` | Lines added |
+| `diff.removed` | `5` | Lines removed |
+| `diff.modified` | `3` | Lines modified |
+
+**hash:**
+
+| Attribute | Example | Notes |
+|-----------|---------|-------|
+| `hash.output_field` | `port` | Which field was requested (`full`, `port`, `uuid`, etc.) |
+
+### Metrics
+
+In addition to spans, the following aggregate metrics are recorded (not per-invocation, not attached to individuals):
+
+| Metric | Type | Description |
+|--------|------|-------------|
+| `unum.invocations` | Counter | Total executions, labelled by tool, mode, os, arch, version |
+| `unum.input.bytes` | Histogram | Input file size distribution |
+| `unum.duration.seconds` | Histogram | Processing time distribution |
+| `unum.errors` | Counter | Failed executions, labelled by tool and error category |
+| `unum.json.nodes` | Histogram | Distribution of JSON document complexity |
+| `unum.diff.changes` | Counter | Total lines added/removed/modified |
+| `unum.web.uploads` | Counter | File uploads to the hosted web UI |
 
 ### Web mode only
 
 HTTP requests to the web UI also emit:
 - Per-request latency histograms (via W3C Trace Context middleware)
 - Request counts per endpoint
-- Active connection count
+- Child spans for compute-heavy operations (upload, diff compute, hash derive)
 
-Page views, referrers, and browser information are tracked by Umami (web analytics) via a JS snippet on the hosted site.
+Page views, referrers, and browser information are tracked by Umami (web analytics) via a JS snippet on the hosted site. Server-side upload and compute events are also sent to Umami.
 
 ## What is NOT collected
 
 - File paths or filenames
 - File contents
 - jq expressions (`--query` flag: only that `--query` was used is recorded)
-- Hash input strings
+- Hash input strings (only input length is recorded in web mode)
 - Clipboard contents
 - IP addresses
 - Personally identifiable information of any kind
@@ -61,8 +103,9 @@ Any of the above is sufficient to fully disable telemetry. No data is sent when 
 Telemetry data is stored on a self-hosted server (Hetzner, EU) and is never shared with third parties. The stack:
 
 - **OTel Collector** — receives telemetry from all sources
-- **Prometheus** — stores metrics (request latency, invocation counts)
-- **Loki** — stores structured trace events (tool invocations with attributes)
+- **Prometheus** — stores metrics (request latency, invocation counts, error rates)
+- **Tempo** — stores distributed traces (tool invocations with attributes, child spans)
+- **Loki** — log aggregation (reserved for future use)
 - **Grafana** — internal dashboards (not publicly accessible)
 - **Umami** — web page analytics for the hosted site only
 
