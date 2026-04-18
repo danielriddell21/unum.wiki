@@ -39,7 +39,8 @@ Semantic modes compare structure rather than raw text — a reordered key or ref
 
 | Flag | Default | Description |
 |---|---|---|
-| `--stat` | `false` | Print summary only (`+N -N`) with no diff body |
+| `--stat` | `false` | Print summary only (`+N -N ~N`) with no diff body |
+| `--no-stat` | `false` | Suppress the stat line; output the diff body only |
 | `--context <n>` | `3` | Lines of context around each change (text mode only) |
 | `--no-color` | `false` | Plain text output, no ANSI codes |
 | `--quiet` | `false` | Suppress the boot line |
@@ -197,15 +198,15 @@ When both files have a `.json` extension (or `--format json`), unum performs a k
 
 - `+` Added keys — present in the new file but not the old
 - `-` Removed keys — present in the old file but not the new
-- `~` Modified values — same key, different value
+- `!` Modified values — same key, different value
 
 Each changed node is shown with its full dot-notation path:
 
 ```
-~ .version          "1.0" → "2.0"
+! .version          "1.0" → "2.0"
 + .features.tracing true
 - .deprecated.api   "v1"
-~ .config.host      "localhost" → "prod.example.com"
+! .config.host      "localhost" → "prod.example.com"
 ```
 
 Unchanged keys are omitted from the static output. The TUI and web UI show the full tree with unchanged nodes available for context.
@@ -226,7 +227,10 @@ unum extracts `resource_changes` and presents each resource with its action:
 
 - `+` Created resources
 - `-` Destroyed resources
-- `~` Updated resources — individual attribute changes are shown under each resource
+- Updated resources — shown as a container with their changed attributes indented beneath:
+  - `+` Attribute added
+  - `-` Attribute removed
+  - `!` Attribute value changed (`old → new`)
 
 The web viewer renders changed resources as an expandable tree — click a resource to expand its attribute diff.
 
