@@ -57,6 +57,8 @@ For scripting and pipelines — prints only the requested value and exits:
 | `--no-color` | `false` | Plain text output, no ANSI codes |
 | `--quiet` | `false` | Suppress the boot line |
 | `--web-port <n>` | random | Port for `--web` |
+| `--no-history` | `false` | Do not record this input in the local history file |
+| `--clear-history` | `false` | Delete the local history file and exit |
 
 ---
 
@@ -94,6 +96,20 @@ Both the TUI and web UI maintain a shared history of recent inputs, stored at:
 **Windows** — `%APPDATA%\unum\hash-history.json`
 
 History is capped at 50 entries and deduplicated — re-deriving an existing input moves it to the top.
+
+### Turning it off
+
+The file records inputs **in plaintext**, and an input may be something you would rather not keep. It never leaves your machine — it is not telemetry — but it can be switched off or cleared:
+
+```bash
+unum hash mystring --no-history    # derive without recording this one
+unum hash --clear-history          # delete the file and exit
+export UNUM_NO_HASH_HISTORY=1      # never record
+```
+
+`UNUM_NO_HASH_HISTORY` accepts any non-empty value. For a permanent setting, put `"hash_history": false` in the config file. With history off the TUI and web sidebars simply start empty.
+
+See [Telemetry](Telemetry) and [PRIVACY.md](https://github.com/danielriddell21/unum/blob/trunk/PRIVACY.md).
 
 ---
 

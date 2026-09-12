@@ -12,6 +12,7 @@ A unified developer tool suite, built in Go. One entry point for the tools you r
 | `unum diff` | [unum diff](unum-diff) | Diff visualizer for text, JSON, YAML, and Terraform plans |
 | `unum hash` | [unum hash](unum-hash) | Deterministic deriver — maps any string to a stable port, UUID, color, short ID, emoji, and passphrase |
 | `unum diagram` | [unum diagram](unum-diagram) | Diagram renderer — mermaid and d2 to SVG, PNG, and editable draw.io |
+| `unum image` | [unum image](unum-image) | Image optimizer — trade quality and scale against file size; jpeg, png, gif and lossless webp |
 
 ## Install
 
@@ -31,3 +32,4 @@ go install github.com/danielriddell21/unum/cmd/unum@latest
 - [Contributing](https://github.com/danielriddell21/unum/blob/trunk/CONTRIBUTING.md)
 - [License](https://github.com/danielriddell21/unum/blob/trunk/LICENSE)
 - [Telemetry](Telemetry)
+- [Privacy](https://github.com/danielriddell21/unum/blob/trunk/PRIVACY.md)

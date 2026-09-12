@@ -2,6 +2,8 @@
 
 unum collects anonymous usage telemetry by default. This page explains what is collected, what is not, and how to opt out.
 
+The canonical document is [PRIVACY.md](https://github.com/danielriddell21/unum/blob/trunk/PRIVACY.md) in the repository, which also covers what is written to disk and how the web servers and the jq query lens handle your data. This page is the detail behind the telemetry section of it.
+
 ## What is collected
 
 ### All modes (CLI, TUI, web)
@@ -44,6 +46,20 @@ Each tool invocation sends a single trace span via OpenTelemetry (OTLP HTTP) con
 | Attribute | Example | Notes |
 |-----------|---------|-------|
 | `hash.output_field` | `port` | Which field was requested (`full`, `port`, `uuid`, etc.) |
+| `hash.input_length` | `12` | Web mode only — the length of the input, never the input |
+
+**image:**
+
+| Attribute | Example | Notes |
+|-----------|---------|-------|
+| `image.source_format` | `jpeg` | Detected input format |
+| `image.source_bytes` | `2481920` | Input file size |
+| `image.output_format` | `webp` | Format written |
+| `image.output_bytes` | `184320` | Size written |
+| `image.quality` | `80` | Quality level used |
+| `image.format` / `image.bytes` | `png` / `51200` | Web mode only — format and size of an uploaded image |
+
+**diagram:** no tool-specific attributes beyond the common set.
 
 ### Metrics
 
@@ -78,6 +94,18 @@ Page views, referrers, and browser information are tracked by Umami (web analyti
 - IP addresses
 - Personally identifiable information of any kind
 
+## Checking and changing it
+
+```bash
+unum telemetry status   # whether it is on, why, and where it would be sent
+unum telemetry off      # disable and persist the choice
+unum telemetry on       # re-enable
+```
+
+`unum telemetry off` also deletes the stored client id.
+
+On the first run that would send anything, unum prints a one-time notice disclosing the client id, what it is for, and that turning telemetry off deletes it.
+
 ## How to opt out
 
 In order of precedence:
@@ -93,10 +121,38 @@ export DO_NOT_TRACK=1
 export UNUM_NO_TELEMETRY=1
 
 # 4. Persistent config (~/.config/unum/config.json)
-echo '{"telemetry": false}' > ~/.config/unum/config.json
+unum telemetry off
 ```
 
-Any of the above is sufficient to fully disable telemetry. No data is sent when disabled.
+Both environment variables accept **any non-empty value**, following the `NO_COLOR` convention — `DO_NOT_TRACK=0` still opts out. Any of the above is sufficient to fully disable telemetry; no data is sent when disabled.
+
+Telemetry starts early enough in the run that `--no-telemetry` is known before a client id is generated or an endpoint contacted. **Opting out before the first run leaves nothing on disk.**
+
+## Hash history is separate
+
+`unum hash` keeps a local history file of inputs so the TUI can offer them again. That file never leaves your machine and is not telemetry, but it is plaintext on disk — inputs may be things you would rather not keep.
+
+```bash
+unum hash mystring --no-history    # derive without recording this input
+unum hash --clear-history          # delete the history file
+export UNUM_NO_HASH_HISTORY=1      # never record
+```
+
+It can also be turned off permanently with `"hash_history": false` in the config file. See [unum hash](unum-hash).
+
+## Web servers
+
+The `--web` modes bind to loopback. Binding beyond it is opt-in, because unrelated dev tooling exports `PORT` and a stray value must never publish your data to the network:
+
+| Condition | Bind |
+|---|---|
+| *(default)* | `127.0.0.1` |
+| `UNUM_BIND` set | The named interface |
+| `PORT` **and** `UNUM_ENV` set | `0.0.0.0` |
+
+`PORT` alone changes the port but not the interface. A non-loopback bind warns on stderr and disables auto-opening the browser.
+
+The Prometheus `/metrics` endpoint registers only where something actually scrapes it — a public bind, or `UNUM_METRICS` set explicitly. A loopback dev server does not expose it.
 
 ## Infrastructure
 
